@@ -374,17 +374,17 @@ UPSIZE_MAX_EXTRA_COST = 0.25
 UPSIZE_MIN_UNIT_SAVING = 0.20
 
 # Holdbare varer (løg, kartofler, ris, pasta, dåser ...) bliver ikke til spild, så her
-# vælges den laveste pris pr. kg/l/stk., hvis den koster højst HOLDBAR_MAX_EXTRA_KR (10 kr.)
-# mere end at købe præcis det, retten bruger, og er mindst 30 % billigere pr. enhed
+# vælges den laveste pris pr. kg/l/stk., hvis den koster højst HOLDBAR_MAX_EXTRA_KR (25 kr.)
+# mere end at købe præcis det, retten bruger, og er mindst 15 % billigere pr. enhed - øko eller ej
 # (fx et net løg til 12 kr. frem for ét løg til 5 kr.). Gælder også ved én pakke.
-HOLDBAR_MAX_EXTRA_KR = 10.0
-HOLDBAR_MIN_UNIT_SAVING = 0.30
+HOLDBAR_MAX_EXTRA_KR = 25.0
+HOLDBAR_MIN_UNIT_SAVING = 0.15
 # Katalognøgler, der holder sig. En katalogpost kan overstyre med "holdbar": true/false.
 HOLDBAR_DEFAULT = {
     "løg", "rødløg", "hvidløg", "kartoffel", "gulerod", "basmatiris", "ris", "risottoris",
     "spaghetti", "pasta penne", "lasagneplade", "hvedemel", "sukker", "majsstivelse",
     "hakket tomat", "kokosmælk", "kidney-bønne", "sort bønne", "majs", "tomatpasta",
-    "grøntsagsbouillon", "oksebouillon", "rosin", "mandel", "honning", "eddike",
+    "grøntsagsbouillon", "oksebouillon", "rosin", "mandel", "honning", "eddike", "græskarkerne",
 }
 
 
