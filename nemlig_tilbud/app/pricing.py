@@ -374,10 +374,10 @@ UPSIZE_MAX_EXTRA_COST = 0.25
 UPSIZE_MIN_UNIT_SAVING = 0.20
 
 # Holdbare varer (løg, kartofler, ris, pasta, dåser ...) bliver ikke til spild, så her
-# vælges den laveste pris pr. kg/l/stk., hvis den koster højst HOLDBAR_MAX_EXTRA_KR
+# vælges den laveste pris pr. kg/l/stk., hvis den koster højst HOLDBAR_MAX_EXTRA_KR (10 kr.)
 # mere end at købe præcis det, retten bruger, og er mindst 30 % billigere pr. enhed
 # (fx et net løg til 12 kr. frem for ét løg til 5 kr.). Gælder også ved én pakke.
-HOLDBAR_MAX_EXTRA_KR = 15.0
+HOLDBAR_MAX_EXTRA_KR = 10.0
 HOLDBAR_MIN_UNIT_SAVING = 0.30
 # Katalognøgler, der holder sig. En katalogpost kan overstyre med "holdbar": true/false.
 HOLDBAR_DEFAULT = {
@@ -428,10 +428,13 @@ def choose_products(products, entry, need):
                     and per_unit < best_unit):
                 best_unit, basket_product = per_unit, product
     if is_durable(entry) and need["dim"] != "pakning" and base_unit:
-        best_unit = base_unit * (1 - HOLDBAR_MIN_UNIT_SAVING)
-        for per_unit, basket, product, _packages in scored:
-            if per_unit is not None and per_unit <= best_unit and basket - base_basket <= HOLDBAR_MAX_EXTRA_KR:
-                best_unit, basket_product = per_unit, product
+        # Billigste kurv blandt de klart billigere pr. enhed - ikke den laveste
+        # kilopris, ellers ender 2 løg som en 2,5 kg-sæk.
+        limit = base_unit * (1 - HOLDBAR_MIN_UNIT_SAVING)
+        better = [s for s in scored if s[0] is not None and s[0] <= limit
+                  and s[1] - base_basket <= HOLDBAR_MAX_EXTRA_KR]
+        if better:
+            basket_product = min(better, key=lambda s: (s[1], s[0]))[2]
     return basket_product, cheapest_unit, len(candidates)
 
 
