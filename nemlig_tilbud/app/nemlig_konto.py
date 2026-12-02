@@ -11,13 +11,30 @@ login-cookien (.ASPXAUTH) bliver i browseren:
 Programmet bestiller ALDRIG: der findes ingen ordre-, checkout- eller betalingskald her.
 """
 
+import json
 import logging
 import re
 from datetime import datetime, timedelta
+from pathlib import Path
 
 LOGGER = logging.getLogger("nemlig.konto")
 
 APP_VERSION = "11.201.0"
+OPTIONS_FILE = Path("/data/options.json")
+
+
+def app_version():
+    """Nemligs app-version til 'Version'-headeren.
+
+    Kan sættes i appens indstillinger (nemlig_app_version), hvis Nemlig begynder at
+    afvise den indbyggede - så kræver det ikke en ny udgave af appen.
+    """
+    try:
+        value = json.loads(OPTIONS_FILE.read_text(encoding="utf-8")).get("nemlig_app_version")
+    except (OSError, json.JSONDecodeError):
+        value = None
+    value = str(value or "").strip()
+    return value if re.match(r"^\d+(\.\d+){1,3}$", value) else APP_VERSION
 _ID = re.compile(r"^\d{1,12}$")
 
 _API_JS = r"""
@@ -121,7 +138,7 @@ class NemligError(Exception):
 
 
 def _call(driver, action, payload=None):
-    result = driver.execute_async_script(_API_JS, action, payload or {}, APP_VERSION) or {}
+    result = driver.execute_async_script(_API_JS, action, payload or {}, app_version()) or {}
     if result.get("error"):
         raise NemligError(result["error"])
     return result
@@ -227,6 +244,17 @@ def add_items(driver, items):
         "delivery": basket.get("delivery"),
         "minimum_ok": basket.get("minimum_ok"),
     }
+
+
+def delivery_text_matches(text, start, end):
+    """Står datoen og tidsrummet i kurvens leveringstekst (fx 'man. 23/11 kl. 16-18')?
+
+    Hele tal kræves, så '2/1' ikke findes i '12/11' og '5-18' ikke i '15-18'.
+    """
+    text = str(text or "")
+    day = re.search(rf"(?<!\d)0?{start.day}/0?{start.month}(?!\d)", text)
+    hours = re.search(rf"(?<!\d)0?{start.hour}(?:[.:]00)?\s*[-–]\s*0?{end.hour}(?:[.:]00)?(?!\d)", text)
+    return bool(day and hours)
 
 
 def get_delivery_hours(driver, days=7):

@@ -289,6 +289,9 @@ def price_recipe(recipe, catalog, products_by_query):
     servings = servings or DEFAULT_SERVINGS
 
     missing = [l for l in lines if l["status"] == "mangler"]
+    # Fødevarer uden mængde i Mealie kan ikke prissættes: retten er dyrere end vist.
+    no_quantity = [l["food"] or l["line"] for l in lines
+                   if l["status"] == "udeladt" and l.get("reason") == "ingen mængde i opskriften"]
 
     return {
         "name": recipe.get("name"),
@@ -301,7 +304,8 @@ def price_recipe(recipe, catalog, products_by_query):
         "usage_per_portion": round(usage_total / servings, 2),
         "priced": len(ok),
         "missing": [l["food"] or l["line"] for l in missing],
-        "approx": any(l.get("approx") for l in ok),
+        "no_quantity": no_quantity,
+        "approx": bool(no_quantity) or any(l.get("approx") for l in ok),
         "prismatch_count": sum(1 for l in ok if l.get("prismatch")),
         "offer_count": sum(1 for l in ok if l.get("offer")),
         "ingredients": lines,

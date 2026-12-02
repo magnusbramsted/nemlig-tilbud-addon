@@ -22,6 +22,19 @@ Hver kørsel (standard: én gang i døgnet):
 
 Basisvarer (salt, peber, olie, tørrede krydderier) tæller ikke med.
 
+## Kald fra Home Assistant
+
+Appen lytter på port 8099 på det interne netværk:
+
+| Kald | Virkning |
+|---|---|
+| `POST /opdater` | Kør tilbud og prisberegning nu (ud over den faste kørsel hvert `update_interval_hours`) |
+| `POST /levering` | Hent leveringstider. Springes over, hvis de er under en time gamle; `{"force": true}` henter altid |
+| `POST /kurv` | Læg indkøbslisten i Nemlig-kurven og reservér den foretrukne gratis tid. Bestiller aldrig |
+
+Leveringstider hentes ikke længere hver time, kun ved opstart og når HA beder om det.
+Prisberegning, kurv og leveringstider deler én browser: de venter på hinanden.
+
 ## Ret matchningen
 
 Standardreglerne ligger i `nemlig_tilbud/app/ingredients.json`. Egne regler lægges i

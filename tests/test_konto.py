@@ -158,3 +158,24 @@ def test_preferred_slot_none_free_inside():
     assert p["paid"]["price"] == 36.0
     empty = nemlig_konto.summarise_delivery([], date(2026, 11, 22), preferred=(1, 15, 18))["preferred"]
     assert empty == {"date": "2026-11-24", "window": "15-18", "found": False, "alternatives": [], "paid": None, "opened": False}
+
+
+def test_delivery_text_matches_whole_numbers():
+    from datetime import datetime
+    match = nemlig_konto.delivery_text_matches
+    assert match("tir. 8/12 kl. 15-18", datetime(2026, 12, 8, 15), datetime(2026, 12, 8, 18))
+    assert match("tir. 08/12 kl. 15:00-18:00", datetime(2026, 12, 8, 15), datetime(2026, 12, 8, 18))
+    # '2/1' må ikke findes i '12/11', og '5-18' ikke i '15-18'.
+    assert not match("fre. 12/11 kl. 15-18", datetime(2027, 1, 2, 15), datetime(2027, 1, 2, 18))
+    assert not match("tir. 8/12 kl. 15-18", datetime(2026, 12, 8, 5), datetime(2026, 12, 8, 18))
+    assert not match("tir. 18/12 kl. 15-18", datetime(2026, 12, 8, 15), datetime(2026, 12, 8, 18))
+    assert not match("", datetime(2026, 12, 8, 15), datetime(2026, 12, 8, 18))
+
+
+def test_app_version_falls_back(tmp_path, monkeypatch):
+    monkeypatch.setattr(nemlig_konto, "OPTIONS_FILE", tmp_path / "options.json")
+    assert nemlig_konto.app_version() == nemlig_konto.APP_VERSION
+    (tmp_path / "options.json").write_text('{"nemlig_app_version": "12.3.0"}', encoding="utf-8")
+    assert nemlig_konto.app_version() == "12.3.0"
+    (tmp_path / "options.json").write_text('{"nemlig_app_version": "x; drop"}', encoding="utf-8")
+    assert nemlig_konto.app_version() == nemlig_konto.APP_VERSION

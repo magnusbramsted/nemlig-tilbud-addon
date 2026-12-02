@@ -246,3 +246,11 @@ def test_larger_package_wins_when_slightly_dearer_and_much_cheaper_per_kg(catalo
     assert big["basket_total"] == 50.0
     assert ok[0]["product"] == "Parmesan Reggiano" and ok[0]["packages"] == 1
     assert ok[0]["key"] == "parmesan" and ok[1]["same_package"]
+
+
+def test_parse_package_multipack_and_fraction():
+    assert pricing.parse_package("6 x 70 g / 420 g") == {"g": 420}
+    assert pricing.parse_package("2 x 125 g / Arla") == {"g": 250}
+    assert pricing.parse_package("4 stk. / 2 x 125 g") == {"stk": 4, "g": 250}
+    assert pricing.parse_package("3 x 200 ml") == {"ml": 600}
+    assert pricing.parse_package("1/2 l / piskefløde") == {}
