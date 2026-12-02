@@ -10,6 +10,8 @@ Hver kørsel (standard: én gang i døgnet):
 1. Henter alle opskrifter fra Mealie (mængder, enheder, portioner).
 2. Læser Nemligs tilbudsside og skriver `nemlig_tilbud.json`, `nemlig_gratis.json`,
    `nemlig_madspild.json` og `nemlig_store_rabatter.json` i `/share`.
+   Store rabatter tæller også mix-/mængdetilbud med (fx "4 stk. 12,-"); `high_discount.min_quantity`
+   viser, hvor mange der skal købes. Vin og spiritus er ikke med.
 3. Søger hver fødevare op hos Nemlig og beregner for hver ret:
    - **kurvpris**: den billigste måde at få nok i kurven, i hele pakninger
      (1 dl rødvin = én flaske, ikke en 3 l papvin)

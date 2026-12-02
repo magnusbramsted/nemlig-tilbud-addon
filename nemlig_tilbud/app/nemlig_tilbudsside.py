@@ -184,6 +184,13 @@ def normalise_product(product, offer_types, source_lists):
             condition["total_price"] / condition["minimum_quantity"], 2
         )
 
+    # Rabat ved at købe mix-/mængdetilbuddets antal, målt mod normalprisen pr. stk.
+    mix_discount_percent = None
+    base_price = normal_price or campaign_price
+    per_item = (condition or {}).get("effective_price_per_item")
+    if per_item is not None and base_price and per_item < base_price:
+        mix_discount_percent = round((base_price - per_item) / base_price * 100, 1)
+
     path = str(product.get("url") or "").strip()
     return {
         "id": str(product.get("id") or ""),
@@ -208,6 +215,7 @@ def normalise_product(product, offer_types, source_lists):
             "unit_price": to_kroner(price_per_unit.get("value")),
             "savings": to_kroner(product.get("priceDiscount")),
             "discount_percent": discount_percent,
+            "mix_discount_percent": mix_discount_percent,
             "mix_offer": bool(condition and condition["type"] == "mix"),
             "condition": condition,
         },
@@ -261,6 +269,36 @@ def savings_kr(offer):
     return 0
 
 
+def best_discount(offer):
+    """Største rabat på varen: almindeligt tilbud eller mix-/mængdetilbud.
+
+    Returnerer None eller {"percent", "min_quantity", "price_per_item", "text"}.
+    min_quantity er det antal, man skal købe for at få rabatten (1 = ingen krav).
+    """
+    campaign = offer.get("campaign") or {}
+    condition = campaign.get("condition") or {}
+    plain, mix = campaign.get("discount_percent"), campaign.get("mix_discount_percent")
+    if mix is not None and (plain is None or mix > plain):
+        return {"percent": mix, "min_quantity": condition.get("minimum_quantity"),
+                "price_per_item": condition.get("effective_price_per_item"), "text": condition.get("text")}
+    if plain is None:
+        return None
+    return {"percent": plain, "min_quantity": 1, "price_per_item": campaign.get("price"), "text": None}
+
+
+def high_discounts(offers, threshold):
+    """Varer med mindst `threshold` % rabat, største først. Gratis varer og vin er ikke med."""
+    high = []
+    for offer in offers:
+        if "gratis" in offer["offer_types"] or offer.get("category") in HIGH_DISCOUNT_EXCLUDED_CATEGORIES:
+            continue
+        best = best_discount(offer)
+        if best and best["percent"] >= threshold:
+            high.append({**offer, "high_discount": best})
+    high.sort(key=lambda o: o["high_discount"]["percent"], reverse=True)
+    return high
+
+
 def run(driver, threshold):
     """Hent tilbudssiden med en åben browser og skriv JSON-filerne."""
     try:
@@ -308,17 +346,7 @@ def run(driver, threshold):
         key=lambda o: (o["campaign"]["discount_percent"] or 0, savings_kr(o)),
         reverse=True,
     )
-    high = sorted(
-        (
-            o for o in active
-            if "gratis" not in o["offer_types"]
-            and o.get("category") not in HIGH_DISCOUNT_EXCLUDED_CATEGORIES
-            and o["campaign"]["discount_percent"] is not None
-            and o["campaign"]["discount_percent"] >= threshold
-        ),
-        key=lambda o: o["campaign"]["discount_percent"],
-        reverse=True,
-    )
+    high = high_discounts(active, threshold)
 
     write_json(OUTPUT_FILE, payload)
     write_json(GRATIS_FILE, subset(payload, gratis, "Gratis lige nu"))
