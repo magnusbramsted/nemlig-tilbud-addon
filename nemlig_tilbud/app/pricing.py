@@ -94,7 +94,8 @@ def resolve_need(quantity, unit, food_entry):
 
 _NUM = r"(\d+(?:[.,]\d+)?)"
 _SIZE_RE = re.compile(
-    _NUM + r"(?:\s*-\s*" + _NUM + r")?\s*"
+    r"(?<!\d/)(?:(\d+)\s*[x×]\s*)?"
+    + _NUM + r"(?:\s*-\s*" + _NUM + r")?\s*"
     r"(kg|g|gr|ltr|l|cl|dl|ml|stk|bdt|bundt|breve)\b\.?",
     re.IGNORECASE,
 )
@@ -119,14 +120,17 @@ def parse_package(description):
     '0,75 l / rødvin'       -> {'ml': 750}
     '390 g / 230 g / ...'   -> {'g': 390}   (første vægt = brutto)
     '4 g / 225 stk.'        -> {'g': 900, 'stk': 225}   (vægt pr. stk.)
+    '6 x 70 g / 420 g'      -> {'g': 420}   (flerpak: antal x vægt)
+    '1/2 l'                 -> {}           (brøk læses ikke som 2 l; kiloprisen afgør)
     """
     package = {}
     for match in _SIZE_RE.finditer(str(description or "")):
-        low = _to_float(match.group(1))
-        high = _to_float(match.group(2)) if match.group(2) else low
-        dim, factor = _UNIT_TO_DIM[match.group(3).lower()]
+        count = int(match.group(1)) if match.group(1) else 1
+        low = _to_float(match.group(2))
+        high = _to_float(match.group(3)) if match.group(3) else low
+        dim, factor = _UNIT_TO_DIM[match.group(4).lower()]
         if dim not in package:
-            package[dim] = (low + high) / 2 * factor
+            package[dim] = count * (low + high) / 2 * factor
 
     # Små stykvægte med mange stk. er vægt pr. styk (fx sukker-sticks).
     if package.get("stk", 0) >= 20 and package.get("g", 0) and package["g"] < 50:

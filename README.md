@@ -10,6 +10,8 @@ Hver kørsel (standard: én gang i døgnet):
 1. Henter alle opskrifter fra Mealie (mængder, enheder, portioner).
 2. Læser Nemligs tilbudsside og skriver `nemlig_tilbud.json`, `nemlig_gratis.json`,
    `nemlig_madspild.json` og `nemlig_store_rabatter.json` i `/share`.
+   Store rabatter tæller også mix-/mængdetilbud med (fx "4 stk. 12,-"); `high_discount.min_quantity`
+   viser, hvor mange der skal købes. Vin og spiritus er ikke med.
 3. Søger hver fødevare op hos Nemlig og beregner for hver ret:
    - **kurvpris**: den billigste måde at få nok i kurven, i hele pakninger
      (1 dl rødvin = én flaske, ikke en 3 l papvin)
@@ -21,6 +23,19 @@ Hver kørsel (standard: én gang i døgnet):
    `/share/nemlig_retpriser_detaljer.json` (alle ingredienser og valgte varer).
 
 Basisvarer (salt, peber, olie, tørrede krydderier) tæller ikke med.
+
+## Kald fra Home Assistant
+
+Appen lytter på port 8099 på det interne netværk:
+
+| Kald | Virkning |
+|---|---|
+| `POST /opdater` | Kør tilbud og prisberegning nu (ud over den faste kørsel hvert `update_interval_hours`) |
+| `POST /levering` | Hent leveringstider. Springes over, hvis de er under en time gamle; `{"force": true}` henter altid |
+| `POST /kurv` | Læg indkøbslisten i Nemlig-kurven og reservér den foretrukne gratis tid. Bestiller aldrig |
+
+Leveringstider hentes ikke længere hver time, kun ved opstart og når HA beder om det.
+Prisberegning, kurv og leveringstider deler én browser: de venter på hinanden.
 
 ## Ret matchningen
 

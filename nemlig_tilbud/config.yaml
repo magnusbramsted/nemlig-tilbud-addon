@@ -1,5 +1,5 @@
 name: "Nemlig tilbudshenter"
-version: "0.7.3"
+version: "0.8.0"
 slug: "nemlig_tilbud"
 description: "Prissætter dine Mealie-retter med Nemligs aktuelle priser (inkl. prismatch med REMA 1000), samler tilbud, gratis, madspild og store rabatter, lægger indkøbslisten i Nemlig-kurven og viser gratis leveringstider."
 url: "https://github.com/magnusbramsted/nemlig-tilbud-addon"
@@ -26,3 +26,4 @@ schema:
   nemlig_email: str?
   nemlig_password: password?
   preferred_delivery: str?
+  nemlig_app_version: str?
