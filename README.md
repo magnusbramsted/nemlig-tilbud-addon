@@ -3,7 +3,7 @@
 Blender-renders af huset til husbilledet på Home Assistant-dashboardet.
 Denne gren er adskilt fra add-on'et og indeholder kun billeder.
 
-- `forside_*` / `have_*`: forsiden (med carport) og bagsiden, set i øjenhøjde. Forsiden findes også med Teslaen i carporten (`forside_bil_*`).
+- `forside_*` / `have_*`: forsiden (med carport) og bagsiden, set i øjenhøjde og i samme målestok, med hegnet mod naboerne i begge sider. Forsiden findes også med Teslaen i carporten (`forside_bil_*`).
 - `*_dag.webp` / `*_nat.webp`: huset om dagen og om natten med slukket lys (gennemsigtig himmel)
 - `*_lys_<rum>.webp`: lyset fra hvert rum, spot eller carporten, lægges ovenpå med additiv blanding. Lagene er beskåret til det område, lyset rammer; placeringen står i kortet.
 
